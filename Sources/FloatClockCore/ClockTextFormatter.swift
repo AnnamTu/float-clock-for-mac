@@ -1,11 +1,33 @@
 import Foundation
 
+public enum ClockPrecision: String, Codable, Equatable, Sendable, CaseIterable, Identifiable {
+    case minute
+    case second
+    case millisecond
+
+    public var id: String { rawValue }
+}
+
 public enum ClockTextFormatter {
-    public static func clockText(for date: Date, calendar: Calendar = .current) -> String {
-        let components = calendar.dateComponents([.hour, .minute], from: date)
+    public static func clockText(
+        for date: Date,
+        precision: ClockPrecision = .minute,
+        calendar: Calendar = .current
+    ) -> String {
+        let components = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: date)
         let hour = components.hour ?? 0
         let minute = components.minute ?? 0
-        return String(format: "%02d:%02d", hour, minute)
+        let second = components.second ?? 0
+        let millisecond = min(999, Int((Double(components.nanosecond ?? 0) / 1_000_000).rounded()))
+
+        switch precision {
+        case .minute:
+            return String(format: "%02d:%02d", hour, minute)
+        case .second:
+            return String(format: "%02d:%02d:%02d", hour, minute, second)
+        case .millisecond:
+            return String(format: "%02d:%02d:%02d.%03d", hour, minute, second, millisecond)
+        }
     }
 
     public static func remainingText(seconds: Int) -> String {

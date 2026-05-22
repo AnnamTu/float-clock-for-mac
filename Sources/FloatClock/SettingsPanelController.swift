@@ -21,7 +21,7 @@ final class SettingsPanelController {
     private func createWindow() {
         let hostingView = NSHostingView(rootView: SettingsView(model: model))
         let settingsWindow = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 330),
+            contentRect: NSRect(x: 0, y: 0, width: 360, height: 380),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false

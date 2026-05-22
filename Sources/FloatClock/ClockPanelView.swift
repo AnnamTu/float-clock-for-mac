@@ -5,7 +5,7 @@ struct ClockPanelView: View {
 
     var body: some View {
         Text(model.display.text)
-            .font(.system(size: model.display.isCountdown ? 38 : 42, weight: .medium, design: .rounded))
+            .font(.system(size: fontSize, weight: .medium, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(Color(nsColor: model.textNSColor))
             .lineLimit(1)
@@ -33,5 +33,20 @@ struct ClockPanelView: View {
     private var panelStroke: some View {
         RoundedRectangle(cornerRadius: 8, style: .continuous)
             .stroke(Color.white.opacity(model.display.isFinished ? 0.45 : 0.18), lineWidth: 1)
+    }
+
+    private var fontSize: CGFloat {
+        if model.display.isCountdown {
+            return 38
+        }
+
+        switch model.settings.clockPrecision {
+        case .minute:
+            return 42
+        case .second:
+            return 38
+        case .millisecond:
+            return 30
+        }
     }
 }

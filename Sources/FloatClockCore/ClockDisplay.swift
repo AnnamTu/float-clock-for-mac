@@ -20,12 +20,13 @@ public struct ClockDisplay: Equatable, Sendable {
     public static func make(
         now: Date,
         countdown: CountdownState,
+        precision: ClockPrecision = .minute,
         calendar: Calendar = .current
     ) -> ClockDisplay {
         switch countdown {
         case .idle:
             return ClockDisplay(
-                text: ClockTextFormatter.clockText(for: now, calendar: calendar),
+                text: ClockTextFormatter.clockText(for: now, precision: precision, calendar: calendar),
                 isCountdown: false,
                 isFinished: false
             )

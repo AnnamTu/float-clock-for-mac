@@ -1,4 +1,5 @@
 import AppKit
+import FloatClockCore
 import SwiftUI
 
 struct SettingsView: View {
@@ -10,6 +11,19 @@ struct SettingsView: View {
                 .font(.title2.weight(.semibold))
 
             VStack(alignment: .leading, spacing: 12) {
+                Picker(
+                    "时钟精度",
+                    selection: Binding(
+                        get: { model.settings.clockPrecision },
+                        set: { model.setClockPrecision($0) }
+                    )
+                ) {
+                    Text("分钟").tag(ClockPrecision.minute)
+                    Text("秒").tag(ClockPrecision.second)
+                    Text("毫秒").tag(ClockPrecision.millisecond)
+                }
+                .pickerStyle(.segmented)
+
                 ColorPicker(
                     "文字颜色",
                     selection: .nsColor(
@@ -71,6 +85,6 @@ struct SettingsView: View {
             Spacer(minLength: 0)
         }
         .padding(22)
-        .frame(width: 360, height: 330)
+        .frame(width: 360, height: 380)
     }
 }

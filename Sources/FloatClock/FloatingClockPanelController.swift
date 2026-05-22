@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import FloatClockCore
 import SwiftUI
 
 @MainActor
@@ -101,11 +102,42 @@ final class FloatingClockPanelController: NSObject, NSWindowDelegate {
     }
 
     private func resizeToFit() {
-        let targetWidth: CGFloat = model.display.isCountdown ? 206 : 164
-        let targetHeight: CGFloat = 82
-        var frame = panel.frame
-        frame.size = NSSize(width: targetWidth, height: targetHeight)
-        panel.setFrame(frame, display: true)
+        let targetSize = targetPanelSize()
+        let currentFrame = panel.frame
+        let frame = PanelFrame(
+            x: currentFrame.origin.x,
+            y: currentFrame.origin.y,
+            width: currentFrame.width,
+            height: currentFrame.height
+        )
+
+        guard let resized = PanelFrameCalculator.resizedFrame(
+            from: frame,
+            targetWidth: targetSize.width,
+            targetHeight: targetSize.height
+        ) else {
+            return
+        }
+
+        panel.setFrame(
+            NSRect(x: resized.x, y: resized.y, width: resized.width, height: resized.height),
+            display: true
+        )
+    }
+
+    private func targetPanelSize() -> NSSize {
+        if model.display.isCountdown {
+            return NSSize(width: model.display.text.count > 5 ? 236 : 206, height: 82)
+        }
+
+        switch model.settings.clockPrecision {
+        case .minute:
+            return NSSize(width: 164, height: 82)
+        case .second:
+            return NSSize(width: 216, height: 82)
+        case .millisecond:
+            return NSSize(width: 270, height: 82)
+        }
     }
 }
 

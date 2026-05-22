@@ -28,11 +28,7 @@ final class AppModel: ObservableObject {
 
     func start() {
         updateDisplay(now: Date())
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.tick()
-            }
-        }
+        scheduleTimer()
     }
 
     func stop() {
@@ -77,6 +73,14 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func setClockPrecision(_ precision: ClockPrecision) {
+        updateSettings { settings in
+            settings.clockPrecision = precision
+        }
+        updateDisplay(now: Date())
+        scheduleTimer()
+    }
+
     func setPanelOrigin(x: Double, y: Double) {
         updateSettings { settings in
             settings.panelOrigin = PanelOrigin(x: x, y: y)
@@ -98,7 +102,27 @@ final class AppModel: ObservableObject {
     }
 
     private func updateDisplay(now: Date) {
-        display = ClockDisplay.make(now: now, countdown: countdown)
+        display = ClockDisplay.make(now: now, countdown: countdown, precision: settings.clockPrecision)
+    }
+
+    private func scheduleTimer() {
+        timer?.invalidate()
+        let timer = Timer(timeInterval: timerInterval, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.tick()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    private var timerInterval: TimeInterval {
+        switch settings.clockPrecision {
+        case .minute, .second:
+            return 1
+        case .millisecond:
+            return 0.05
+        }
     }
 
     private func updateSettings(_ transform: (inout ClockSettings) -> Void) {
